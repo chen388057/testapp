@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>2027 德國之旅test</title>
+    <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --m-bg: #F7F5F2; --m-card: #FFFFFF; --m-ink: #333333; --m-accent: #8C8276; }
+        body { background-color: var(--m-bg); color: var(--m-ink); font-family: "Noto Sans TC", sans-serif; padding-bottom: 110px; margin: 0; }
+        .muji-shadow { box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04); }
+        .nav-active { background-color: var(--m-accent) !important; color: white !important; }
+        .bottom-nav { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); position: fixed; bottom: 0; left: 0; right: 0; height: 95px; display: flex; justify-content: space-around; padding-top: 12px; border-top: 1px solid rgba(0,0,0,0.05); z-index: 1000; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body>
+    <header class="px-6 pt-14 pb-4 flex justify-between items-end">
+        <div><h1 class="text-3xl font-black text-stone-800">2027 德國之旅test</h1><p class="text-[10px] font-bold text-stone-400 mt-1 uppercase">EUR Mode • 德國</p></div>
+        <div class="w-2 h-2 rounded-full bg-green-400 muji-shadow mb-1"></div>
+    </header>
+    <nav class="sticky top-0 z-40 bg-[#F7F5F2]/95 backdrop-blur-md py-4 flex overflow-x-auto px-6 space-x-3 no-scrollbar" id="d-nav"></nav>
+    <main class="px-6 py-4 space-y-6" id="m-content"></main>
+    <footer class="bottom-nav">
+        <button onclick="sm('itinerary')" id="btn-itinerary" class="flex flex-col items-center gap-1 transition-all"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg><span class="text-[10px] font-bold">行程</span></button>
+        <button onclick="sm('ledger')" id="btn-ledger" class="flex flex-col items-center gap-1 transition-all"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span class="text-[10px] font-bold">記帳</span></button>
+        <button onclick="sm('master')" id="btn-master" class="flex flex-col items-center gap-1 transition-all"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3v-6Z"/><path d="M9 6v12M15 6l3 3M15 18l3-3"/></svg><span class="text-[10px] font-bold">票券</span></button>
+        <button onclick="sm('coupons')" id="btn-coupons" class="flex flex-col items-center gap-1 transition-all"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg><span class="text-[10px] font-bold">優惠</span></button>
+        <button onclick="sm('extras')" id="btn-extras" class="flex flex-col items-center gap-1 transition-all"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span class="text-[10px] font-bold">工具</span></button>
+    </footer>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+        const CONFIG = { dates: ["8/1","8/2","8/3"], tripData: [{"date":"8/1","items":[{"time":"10:00","title":"抵達法蘭克福機場"},{"time":"12:00","title":"酒店寄放行李"},{"time":"14:00","title":"羅馬廣場與鐵橋"},{"time":"18:00","title":"傳統德國晚餐"}]},{"date":"8/2","items":[{"time":"10:00","title":"抵達法蘭克福機場"},{"time":"12:00","title":"酒店寄放行李"},{"time":"14:00","title":"羅馬廣場與鐵橋"},{"time":"18:00","title":"傳統德國晚餐"}]},{"date":"8/3","items":[{"time":"10:00","title":"抵達法蘭克福機場"},{"time":"12:00","title":"酒店寄放行李"},{"time":"14:00","title":"羅馬廣場與鐵橋"},{"time":"18:00","title":"傳統德國晚餐"}]}], tickets: [{"cat":"🎟️","name":"飯店","url":"https://drive.google.com/file/d/1pingLAXnqXFqRAjCyO5dEYneBkz4euu0/view?usp=drive_link"}], coupons: [{"name":"多慶屋","url":"https://drive.google.com/file/d/1gvA7f4LI2dZlRTEnZyHH51ofPSWZQo5D/view?usp=drive_link"}], emer: {"p":"110","a":"112","e":"+49-30-203610","n":"德國"} };
+        const app = initializeApp({ databaseURL: "" });
+        const db = getDatabase(app);
+        window.dayIdx = 0; window.mode = "itinerary"; window.exp = {};
+        window.sm = (m) => { window.mode = m; render(); };
+        window.render = function() {
+            const c = document.getElementById("m-content");
+            const dk = CONFIG.dates[window.dayIdx];
+            ["itinerary","ledger","master","coupons","extras"].forEach(m => {
+                const btn = document.getElementById("btn-"+m); if(btn) btn.className = "flex flex-col items-center gap-1 transition-all " + (window.mode === m ? "text-stone-800 scale-110" : "text-stone-300");
+            });
+            let html = "";
+            if(window.mode === "itinerary") {
+                (CONFIG.tripData[window.dayIdx]?.items || []).forEach(i => {
+                    html += `<div class="flex gap-4"><div class="flex flex-col items-center"><div class="text-[10px] font-black text-stone-300 mb-1">${i.time}</div><div class="w-[2px] h-full bg-stone-200 rounded-full"></div></div><div class="bg-white p-5 rounded-[24px] muji-shadow flex-1 border border-stone-100 font-bold text-stone-800">${i.title}</div></div>`;
+                });
+            } else if(window.mode === "ledger") {
+                let t = 0; const dayE = window.exp[dk.replace(/\//g, "-")] || {};
+                Object.keys(dayE).forEach(k => t += dayE[k].amount);
+                html += `<div class="bg-stone-800 p-8 rounded-[32px] text-white text-center muji-shadow"><p class="text-[10px] opacity-60 font-bold mb-1 uppercase tracking-widest">Total Expenses</p><h2 class="text-5xl font-black">${t.toLocaleString()}</h2></div>`;
+            } else if(window.mode === "master") {
+                CONFIG.tickets.forEach(t => {
+                    html += `<a href="${t.url}" target="_blank" class="bg-white p-5 rounded-[24px] muji-shadow flex items-center justify-between border border-stone-50"><div class="flex items-center gap-4"><div class="text-2xl">${t.cat}</div><div class="text-sm font-bold text-stone-800">${t.name}</div></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7l10 10M17 7H7v10"/></svg></a>`;
+                });
+            } else if(window.mode === "coupons") {
+                CONFIG.coupons.forEach(cp => {
+                    html += `<a href="${cp.url}" target="_blank" class="bg-white p-5 rounded-[24px] muji-shadow flex items-center justify-between border border-stone-50 mb-3"><div class="flex items-center gap-4"><div class="text-xl">🧧</div><div class="text-sm font-bold text-stone-800">${cp.name}</div></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7l10 10M17 7H7v10"/></svg></a>`;
+                });
+            } else if(window.mode === "extras") {
+                html += `<div class="bg-white p-6 rounded-[24px] muji-shadow border border-stone-100 mb-6"><h2 class="font-black text-stone-800 mb-4 flex items-center gap-2">🆘 緊急救援</h2><div class="space-y-4 text-sm"><div class="flex justify-between items-center border-b pb-3"><span>當地警察</span><a href="tel:${CONFIG.emer.p}" class="font-black text-red-500 underline text-lg tracking-tighter">${CONFIG.emer.p}</a></div><div class="flex justify-between items-center border-b pb-3"><span>救護車</span><a href="tel:${CONFIG.emer.a}" class="font-black text-red-500 underline text-lg tracking-tighter">${CONFIG.emer.a}</a></div><div class="flex justify-between items-center pt-1"><span>代表處</span><a href="tel:${CONFIG.emer.e}" class="font-black underline">${CONFIG.emer.e}</a></div></div></div>`;
+            }
+            c.innerHTML = html;
+        };
+        const n = document.getElementById("d-nav");
+        CONFIG.dates.forEach((d, i) => {
+            const b = document.createElement("button");
+            b.className = "flex-shrink-0 px-5 py-2 rounded-full bg-white border border-stone-200 text-xs font-bold transition-all " + (i === window.dayIdx ? "nav-active muji-shadow" : "text-stone-400");
+            b.innerText = "DAY " + (i+1) + " • " + d; b.onclick = () => { window.dayIdx = i; document.querySelectorAll("#d-nav button").forEach(x => x.className = "flex-shrink-0 px-5 py-2 rounded-full bg-white border border-stone-200 text-xs font-bold text-stone-400 transition-all"); b.className = "flex-shrink-0 px-5 py-2 rounded-full bg-white border border-stone-200 text-xs font-bold nav-active muji-shadow"; window.render(); };
+            n.appendChild(b);
+        });
+        onValue(ref(db, "expenses"), s => { window.exp = s.val() || {}; window.render(); });
+        window.render();
+    </script>
+</body>
+</html>
